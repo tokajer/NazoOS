@@ -37,7 +37,8 @@
 # SUSE's tree does not have). Refreshed for stable 7.3.6/7.3.7: dcn32
 # shaper hunk uses dpp (was dpp_base), the hci_sync.c wake-only accept
 # list check walks the private copy of the accept list and looks up the
-# conn params under hdev->lock, alc269.c hunks re-anchored. Upstream:
+# conn params under hdev->lock, alc269.c hunks re-anchored, btusb hunk
+# moved to btusb_main.c (7.3.6 split the driver into several files). Upstream:
 # https://raw.githubusercontent.com/CachyOS/kernel-patches/master/7.3/misc/0001-handheld.patch
 0007-handheld.patch                local
 # tsc=directsync: CPUs without IA32_TSC_ADJUST (Steam Deck, Zen 2 APUs)
