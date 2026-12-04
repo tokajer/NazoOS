@@ -129,13 +129,21 @@ patched=$(ls -d "$tree"/linux-*-*/ | head -1)
 # New options added by the patches: take their defaults, keep the rest.
 # Same as SUSE's scripts/run_oldconfig: the dummy tools report a fixed
 # "everything supported" toolchain, so the config does not depend on the
-# local gcc. RUSTC=/nothing/nowhere: no Rust, as in SUSE's run_oldconfig
-# (otherwise a local rustc fills in CONFIG_RUSTC_VERSION etc.)
+# local gcc. Rust as in SUSE's run_oldconfig: with ENABLE_RUST=Yes in
+# rpm/config.sh the dummy rustc/bindgen (CONFIG_RUST=y in kernel-default),
+# otherwise RUSTC=/nothing/nowhere (a local rustc would fill in
+# CONFIG_RUSTC_VERSION etc.). Without this, olddefconfig drops CONFIG_RUST
+# and OBS (rustc installed) stops at "RUST (NEW)" in %prep.
 chmod 755 "$patched"/scripts/dummy-tools/*
+rust_args="RUSTC=/nothing/nowhere"
+if [ "${ENABLE_RUST:-}" = Yes ] && [ -e "$patched/scripts/dummy-tools/rustc" ]; then
+  rust_args="RUSTC=scripts/dummy-tools/rustc BINDGEN=scripts/dummy-tools/bindgen"
+fi
 cp "$cfg" "$patched/.config"
+# shellcheck disable=SC2086 # rust_args holds several make variables
 make -s -C "$patched" ARCH=x86_64 CROSS_COMPILE=scripts/dummy-tools/ \
   PAHOLE=scripts/dummy-tools/pahole OPENSSL=scripts/dummy-tools/openssl \
-  RUSTC=/nothing/nowhere olddefconfig
+  $rust_args olddefconfig
 python3 - "$cfg" "$patched/.config" <<'PY'
 import sys
 old, new = sys.argv[1], sys.argv[2]

@@ -55,7 +55,13 @@ jobs:
       action: ${{ steps.check.outputs.action }}
     steps:
       - name: Install tools
-        run: zypper -n in --no-recommends git curl osc gh tar gzip
+        run: |
+          # A mirror can lag behind a new Tumbleweed snapshot (repomd.xml
+          # points to a primary.xml.zst it does not have yet): retry the
+          # refresh instead of failing with "No provider of 'git'"
+          for i in 1 2 3 4 5; do zypper -n ref && break
+            [ "$i" = 5 ] && exit 1; echo "refresh failed, retry in 2 min"; sleep 120; done
+          zypper -n in --no-recommends git curl osc gh tar gzip
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -118,10 +124,15 @@ jobs:
         shell: bash
     steps:
       - name: Install tools
-        run: >
-          zypper -n in --no-recommends git curl quilt make gcc flex bison bc
-          perl xz bzip2 python3 perl-Text-Glob osc rsync gh tar gzip
-          diffutils patch which
+        run: |
+          # A mirror can lag behind a new Tumbleweed snapshot (repomd.xml
+          # points to a primary.xml.zst it does not have yet): retry the
+          # refresh instead of failing with "No provider of 'git'"
+          for i in 1 2 3 4 5; do zypper -n ref && break
+            [ "$i" = 5 ] && exit 1; echo "refresh failed, retry in 2 min"; sleep 120; done
+          zypper -n in --no-recommends git curl quilt make gcc flex bison bc \
+            perl xz bzip2 python3 perl-Text-Glob osc rsync gh tar gzip \
+            diffutils patch which
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -148,7 +159,13 @@ jobs:
         shell: bash
     steps:
       - name: Install tools
-        run: zypper -n in --no-recommends git osc rsync tar gzip
+        run: |
+          # A mirror can lag behind a new Tumbleweed snapshot (repomd.xml
+          # points to a primary.xml.zst it does not have yet): retry the
+          # refresh instead of failing with "No provider of 'git'"
+          for i in 1 2 3 4 5; do zypper -n ref && break
+            [ "$i" = 5 ] && exit 1; echo "refresh failed, retry in 2 min"; sleep 120; done
+          zypper -n in --no-recommends git osc rsync tar gzip
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
