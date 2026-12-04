@@ -5,7 +5,8 @@
 import re
 import time
 
-from nazoos_common import helper, kernel, kmp_sync, mok, proc, zypper
+from nazoos_common import (helper, kernel, kmp_sync, mok, proc, rpmkeys,
+                           zypper)
 from nazoos_common.helper import FLATPAK, Fail, capture, run, say
 
 from .. import status
@@ -131,6 +132,7 @@ def update(args):
     if args:
         helper.arg(args, 0, (CLEAN_FLATPAKS,))
     clean_flatpaks = bool(args)
+    rpmkeys.refresh_shipped()
     lines = []
     rc = run(zypper.ZYPPER + ["refresh"], check=False, on_line=lines.append)
     if rc != 0:

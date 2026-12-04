@@ -12,6 +12,8 @@ Source0:        %{name}-%{version}.tar.xz
 BuildRequires:  python3
 BuildArch:      noarch
 Requires:       python3
+# rpmkeys reads the expiry of the shipped and trusted signing keys
+Requires:       gpg2
 # Raised when the apps need new modules (2: proc, kernel;
 # 3: repos, write_atomic, app bootstrap; 4: grub.py, launchers per app;
 # 5: zypper.py, kernel.stable/kmp, helper.reboot, LogDialog;
@@ -23,8 +25,9 @@ Requires:       python3
 # 12: Fail.rc, wanted_kmps also from kmp-nazoos, helper stdin always closed;
 # 13: ActionRunner._start helper=; 14: helper.install; 15: say(end=),
 # output survives a closed GUI; 16: zypper.wait_for_lock;
-# 17: kernel.nvidia_closed_only, stage2_state closed_gpu)
-Provides:       nazoos-common(api) = 17
+# 17: kernel.nvidia_closed_only, stage2_state closed_gpu;
+# 18: rpmkeys.py)
+Provides:       nazoos-common(api) = 18
 # nazoos_common.qt only; the root helpers use the other modules
 Recommends:     python3-pyside6
 
@@ -51,7 +54,7 @@ install -Dm0644 -t %{buildroot}%{_datadir}/nazoos-common/qml/org/nazoos/common \
 
 %check
 # Everything but the Qt part imports without PySide6
-PYTHONPATH=. python3 -B -c "import nazoos_common.errors, nazoos_common.files, nazoos_common.grub, nazoos_common.helper, nazoos_common.i18n, nazoos_common.kernel, nazoos_common.kernelstate, nazoos_common.kmp_sync, nazoos_common.launcher, nazoos_common.mok, nazoos_common.proc, nazoos_common.repos, nazoos_common.shellconf, nazoos_common.zypper"
+PYTHONPATH=. python3 -B -c "import nazoos_common.errors, nazoos_common.files, nazoos_common.grub, nazoos_common.helper, nazoos_common.i18n, nazoos_common.kernel, nazoos_common.kernelstate, nazoos_common.kmp_sync, nazoos_common.launcher, nazoos_common.mok, nazoos_common.proc, nazoos_common.repos, nazoos_common.rpmkeys, nazoos_common.shellconf, nazoos_common.zypper"
 
 %files
 %{_datadir}/nazoos-common

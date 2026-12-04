@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Fri Dec  4 12:00:00 UTC 2026 - tokajer <tokajer@tokajer.at>
+
+- check and update refresh extended signing keys from the shipped
+  files before "zypper refresh" (Packman's key ends 2027-01-01)
+- Requires nazoos-common(api) >= 18
+
+-------------------------------------------------------------------
 Wed Nov  4 12:00:00 UTC 2026 - tokajer <tokajer@tokajer.at>
 
 - Texts say openSUSE instead of Tumbleweed (NazoOS now runs on

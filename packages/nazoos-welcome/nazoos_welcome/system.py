@@ -7,7 +7,7 @@ The texts shown to the user are in catalog.py (po/update-pot.sh reads it).
 import os
 from pathlib import Path
 
-from nazoos_common import repos
+from nazoos_common import repos, rpmkeys
 
 # Waydroid renders with Mesa on the first render node that is not NVIDIA
 # (gralloc gbm, egl mesa). In a VM that node has no 3D driver (virtio-gpu
@@ -39,8 +39,9 @@ PACKMAN_PRIORITY = "70"
 # Signing keys of the opt-in repos, shipped in repo-keys/ and pinned by
 # .github/workflows/rpm-key.yml (ADR 0031). Not in /usr/lib/rpm/gnupg/keys:
 # the image imports every key there, these only count once the user
-# adds the repo.
-REPO_KEYS = Path("/usr/share/nazoos-welcome/repo-keys")
+# adds the repo. The path lives in nazoos-common: nazoos-update refreshes
+# extended keys from there (rpmkeys.refresh_shipped)
+REPO_KEYS = rpmkeys.REPO_KEYS
 PACKMAN_KEY = REPO_KEYS / "packman.asc"
 # No vlc-codecs: it would pull VLC back in (no RPM VLC since ADR 0036)
 PACKMAN_CODECS = [

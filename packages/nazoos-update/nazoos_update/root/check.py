@@ -5,7 +5,7 @@
 import re
 import xml.etree.ElementTree as ET
 
-from nazoos_common import proc, repos, zypper
+from nazoos_common import proc, repos, rpmkeys, zypper
 from nazoos_common.helper import FLATPAK, Fail, capture, say
 
 from .. import status
@@ -174,6 +174,8 @@ def flatpak_status():
 
 def check(_args=None):
     result = status.new()
+    # Before the refresh: an expired key would make it fail (ADR 0031)
+    rpmkeys.refresh_shipped()
     r = capture(zypper.ZYPPER + ["refresh"])
     say(r.stdout + r.stderr, end="")
     skipped = partial_refresh(r.returncode, r.stdout + r.stderr)

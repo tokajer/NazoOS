@@ -1,4 +1,11 @@
 -------------------------------------------------------------------
+Fri Dec  4 12:00:00 UTC 2026 - tokajer <tokajer@tokajer.at>
+
+- Adding an opt-in repo again also replaces its trusted key with the
+  extended shipped version (rpmkeys.refresh_one)
+- REPO_KEYS path from nazoos-common; Requires nazoos-common(api) >= 18
+
+-------------------------------------------------------------------
 Tue Nov 17 12:00:00 UTC 2026 - tokajer <tokajer@tokajer.at>
 
 - Kernel page: "Use NazoOS kernel" button when kernel-nazoos is

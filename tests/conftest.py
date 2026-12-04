@@ -6,7 +6,15 @@ import subprocess
 
 import pytest
 
-from nazoos_common import grub, helper, proc
+from nazoos_common import grub, helper, proc, rpmkeys
+
+
+
+@pytest.fixture(autouse=True)
+def no_shipped_keys(monkeypatch):
+    # rpmkeys.refresh_shipped() runs in every update check: the key files
+    # of the machine running the tests must not reach rpm/gpg
+    monkeypatch.setattr(rpmkeys, "SHIPPED", ())
 
 
 class FakeRoot:

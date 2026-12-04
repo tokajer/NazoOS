@@ -1,4 +1,12 @@
 -------------------------------------------------------------------
+Fri Dec  4 12:00:00 UTC 2026 - tokajer <tokajer@tokajer.at>
+
+- New rpmkeys.py: replace a trusted signing key when NazoOS ships a
+  version of it that expires later (rpm 4.20 ignores the import of a
+  key it already has); only keys already in rpm are touched (ADR 0031)
+- api 18, Requires gpg2
+
+-------------------------------------------------------------------
 Mon Nov  9 21:00:00 UTC 2026 - tokajer <tokajer@tokajer.at>
 
 - kernel: nvidia_closed_only() finds NVIDIA cards older than Turing

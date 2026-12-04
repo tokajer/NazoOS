@@ -6,7 +6,7 @@ import contextlib
 import os
 from pathlib import Path
 
-from nazoos_common import helper, repos
+from nazoos_common import helper, repos, rpmkeys
 from nazoos_common.helper import FLATPAK, Fail
 from nazoos_common.zypper import ZYPPER
 
@@ -39,6 +39,9 @@ def repo_in_use(fragment, alias, addrepo_args, keep, key):
     # (ADR 0031). Importing a key rpm already has changes nothing; a key
     # left behind when the steps below fail is still the right one.
     helper.run(["rpm", "--import", str(key)])
+    # rpm ignores the import of a key it already has: an extended key
+    # needs the old one replaced (re-adding Packman after its key expired)
+    rpmkeys.refresh_one(key)
     found, enabled = enable_repo(fragment)
     alias = found or alias
     if not found:
