@@ -1,0 +1,73 @@
+# SPDX-FileCopyrightText: 2026 The NazoOS Contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Push to main that changes kernel/obs-links/ → commit the _link files and
+# link patches to home:Tokajer:nazoos:kernel (kernel/upload-links.sh,
+# ADR 0039). Own workflow: kernel-update.yml rebuilds the whole kernel on
+# every push it sees, a link patch does not need that.
+# Secrets: OBS_USER, OBS_PASSWORD – the kernel bot; it must be maintainer
+# of every package in kernel/obs-links/ (kernel/README.md).
+# Doku: https://docs.github.com/actions/writing-workflows/workflow-syntax-for-github-actions
+
+name: OBS links
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - kernel/obs-links/**
+      - kernel/upload-links.sh
+  workflow_dispatch:
+
+concurrency:
+  group: obs-links
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    container: registry.opensuse.org/opensuse/tumbleweed:latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install tools
+        run: |
+          # A mirror can lag behind a new Tumbleweed snapshot: retry
+          for i in 1 2 3 4 5; do zypper -n ref && break
+            [ "$i" = 5 ] && exit 1; echo "refresh failed, retry in 2 min"; sleep 120; done
+          zypper -n in --no-recommends git osc rsync gh
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Upload to OBS
+        env:
+          OBS_USER: ${{ secrets.OBS_USER }}
+          OBS_PASSWORD: ${{ secrets.OBS_PASSWORD }}
+        run: |
+          .github/scripts/osc-login.sh
+          kernel/upload-links.sh /tmp/nazoos-kernel | tee upload.log
+          grep -E ': (committed|OBS already)' upload.log >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Report failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="OBS link upload failed"
+          issue=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --body "Failed again: $RUN_URL"
+          else
+            gh issue create --title "$title" --body "kernel/upload-links.sh failed: $RUN_URL
+
+          Often: the bot is not maintainer of the package (kernel/README.md → \"OBS links\"), or a link patch does not apply to the new openSUSE sources (OBS shows the package as \"broken\")."
+          fi

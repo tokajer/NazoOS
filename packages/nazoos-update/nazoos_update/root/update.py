@@ -5,8 +5,8 @@
 import re
 import time
 
-from nazoos_common import (helper, kernel, kmp_sync, mok, proc, rpmkeys,
-                           zypper)
+from nazoos_common import (helper, kernel, kmp_sync, mok, nvidia, proc,
+                           rpmkeys, zypper)
 from nazoos_common.helper import FLATPAK, Fail, capture, run, say
 
 from .. import status
@@ -104,6 +104,20 @@ def after_update_extras(dup_ran, clean_flatpaks=False):
         say(f"Note: {e}")
 
 
+def nvidia_check():
+    """NVIDIA's user space must have the version of the boot kernel's
+    module, else the next start has no graphics (ADR 0039). Aligns it if
+    not; returns the mismatch that is left, or None."""
+    found = nvidia.mismatch()
+    if found is None:
+        return None
+    try:
+        nvidia.align(found)
+    except (Fail, OSError) as e:
+        say(f"Note: {e}")
+    return nvidia.mismatch()
+
+
 def run_dup(cmd):
     """zypper CMD inside a snapshot pair, then labels the snapshots.
     Returns True if only the NazoOS kernel key import failed."""
@@ -160,14 +174,22 @@ def update(args):
         cmd = check.own_update_cmd()
     key_missing = run_dup(cmd) if cmd else False
     after_update_extras(bool(cmd), clean_flatpaks)
+    mismatch = nvidia_check()
     reboot = capture(["zypper", "needs-rebooting"]).returncode == zypper.NEEDS_REBOOT
     # Flatpak updates may have failed (not an update error): ask again
     # instead of reporting "up to date" until the next check
     status.write(status.new(
         behind=list(behind) if behind else None, needs_reboot=reboot,
-        updated=int(time.time()), **check.flatpak_status()))
+        updated=int(time.time()), nvidia_mismatch=mismatch,
+        **check.flatpak_status()))
     if reboot:
         helper.reboot()
+    if mismatch:
+        raise Fail("the update is installed, but the NVIDIA driver "
+                   "({userspace}) does not match its kernel module "
+                   "({module}): open NazoOS Welcome, page Repair",
+                   userspace=mismatch["userspace"],
+                   module=mismatch["module"])
     if key_missing:
         raise Fail("the update is installed, but the NazoOS kernel key is "
                    "not enrolled: open NazoOS Welcome, page Kernel, "

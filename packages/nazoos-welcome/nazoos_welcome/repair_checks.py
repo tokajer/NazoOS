@@ -13,7 +13,7 @@ import platform
 import re
 from pathlib import Path
 
-from nazoos_common import proc, repos, zypper
+from nazoos_common import nvidia, proc, repos, zypper
 
 from . import hw, query, system, units
 
@@ -160,6 +160,18 @@ def check():
         out.append(_finding("packman", mix, "repair-packman"))
     if nvidia_module_missing():
         out.append(_finding("nvidia", [platform.release()], "repair-nvidia"))
+    else:
+        # Module and user space of different versions: no GSP firmware,
+        # no KMS, 800x600 (ADR 0039)
+        found = nvidia.mismatch()
+        if found:
+            out.append(_finding(
+                "nvidiaVersion",
+                [f"{found['kernel']}: module {found['module']}, "
+                 f"driver {found['userspace']}"], "repair-nvidia"))
+        elif nvidia.kms_missing():
+            out.append(_finding("nvidiaKms", [platform.release()],
+                                "repair-nvidia"))
     failed = units.failed_units()
     user_failed = units.failed_units(user=True)
     if failed or user_failed:

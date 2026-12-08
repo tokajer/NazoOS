@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nazoos-welcome\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-15 00:48+0100\n"
+"POT-Creation-Date: 2026-12-08 14:23+0100\n"
 "PO-Revision-Date: 2026-10-10 10:00+0200\n"
 "Last-Translator: NazoOS Contributors\n"
 "Language-Team: German\n"
@@ -62,6 +62,18 @@ msgstr "Systemfehler: {detail}"
 #, python-brace-format
 msgid "program error: {detail}"
 msgstr "Programmfehler: {detail}"
+
+#: ../nazoos-common/nazoos_common/nvidia.py:140
+msgid "no NVIDIA user space packages found"
+msgstr "keine Pakete des NVIDIA-Treibers gefunden"
+
+#: ../nazoos-common/nazoos_common/nvidia.py:147
+#, python-brace-format
+msgid ""
+"NVIDIA's user space {version} could not be installed (zypper exit code {rc})"
+msgstr ""
+"Der NVIDIA-Treiber {version} konnte nicht installiert werden (zypper-Exit-"
+"Code {rc})"
 
 #: ../nazoos-common/nazoos_common/qt.py:152
 msgid "pkexec could not be started."
@@ -575,7 +587,7 @@ msgstr ""
 "{app} konnte nicht entfernt werden. Möglicherweise ändert gerade ein anderes "
 "Programm Software, versuchen Sie es später erneut"
 
-#: nazoos_welcome/root/base.py:83
+#: nazoos_welcome/root/base.py:86
 msgid "unknown user"
 msgstr "unbekannter Benutzer"
 
@@ -752,11 +764,11 @@ msgstr "die Schlüsseldatei von {repo} passt nicht zum Fingerabdruck"
 msgid "Packman is not set up; install the codecs first"
 msgstr "Packman ist nicht eingerichtet; installieren Sie zuerst die Codecs"
 
-#: nazoos_welcome/root/repair_fixes.py:182
+#: nazoos_welcome/root/repair_fixes.py:191
 msgid "no NVIDIA driver is installed"
 msgstr "es ist kein NVIDIA-Treiber installiert"
 
-#: nazoos_welcome/root/repair_fixes.py:193
+#: nazoos_welcome/root/repair_fixes.py:201
 #, python-brace-format
 msgid "still failing: {units}"
 msgstr "schlägt weiterhin fehl: {units}"
@@ -862,7 +874,8 @@ msgid "System"
 msgstr "System"
 
 #: qml/Main.qml:35 qml/pages/RepairPage.qml:19 qml/pages/RepairPage.qml:38
-#: qml/pages/RepairPage.qml:166 qml/pages/SystemPage.qml:121
+#: qml/pages/RepairPage.qml:53 qml/pages/RepairPage.qml:172
+#: qml/pages/SystemPage.qml:121
 msgid "Repair"
 msgstr "Reparieren"
 
@@ -1190,6 +1203,7 @@ msgstr ""
 "wieder ein."
 
 #: qml/pages/DriversPage.qml:174 qml/pages/RepairPage.qml:50
+#: qml/pages/RepairPage.qml:56
 msgid "Reinstall"
 msgstr "Neu installieren"
 
@@ -1496,7 +1510,7 @@ msgstr ""
 "aktualisieren. Lädt bei der Installation Valves Updater (proprietär) "
 "herunter."
 
-#: qml/pages/GamingPage.qml:254 qml/pages/RepairPage.qml:133
+#: qml/pages/GamingPage.qml:254 qml/pages/RepairPage.qml:139
 msgid "Tools"
 msgstr "Werkzeuge"
 
@@ -1838,8 +1852,8 @@ msgstr ""
 "Die Liste der installierten Pakete kann nicht gelesen werden. Ein Neuaufbau "
 "behebt das meistens."
 
-#: qml/pages/RepairPage.qml:35 qml/pages/RepairPage.qml:177
-#: qml/pages/RepairPage.qml:187 qml/pages/RepairPage.qml:191
+#: qml/pages/RepairPage.qml:35 qml/pages/RepairPage.qml:183
+#: qml/pages/RepairPage.qml:193 qml/pages/RepairPage.qml:197
 msgid "Rebuild"
 msgstr "Neu aufbauen"
 
@@ -1869,7 +1883,7 @@ msgstr ""
 "vertraut, daher bekommt sie keine Updates. Vertrauen Sie ihm nur, wenn die "
 "Website des Anbieters denselben Fingerabdruck zeigt."
 
-#: qml/pages/RepairPage.qml:41 qml/pages/RepairPage.qml:73
+#: qml/pages/RepairPage.qml:41 qml/pages/RepairPage.qml:79
 msgid "Trust key"
 msgstr "Schlüssel vertrauen"
 
@@ -1920,10 +1934,40 @@ msgstr ""
 "Computer neu."
 
 #: qml/pages/RepairPage.qml:51
+msgid "NVIDIA driver does not match its kernel module"
+msgstr "NVIDIA-Treiber passt nicht zu seinem Kernelmodul"
+
+#: qml/pages/RepairPage.qml:52
+msgid ""
+"The NVIDIA driver and its kernel module have different versions, so the "
+"desktop runs without the NVIDIA driver and with a low screen resolution. The "
+"driver is switched to the version of the module; restart afterwards."
+msgstr ""
+"NVIDIA-Treiber und Kernelmodul haben unterschiedliche Versionen, deshalb "
+"läuft der Desktop ohne NVIDIA-Treiber und mit niedriger Bildschirmauflösung. "
+"Der Treiber wird auf die Version des Moduls umgestellt; starten Sie danach "
+"neu."
+
+#: qml/pages/RepairPage.qml:54
+msgid "NVIDIA driver not active"
+msgstr "NVIDIA-Treiber nicht aktiv"
+
+#: qml/pages/RepairPage.qml:55
+msgid ""
+"The NVIDIA driver is installed but does not drive the screen, so the "
+"resolution is limited. Its kernel module is installed again; restart "
+"afterwards. If that does not help, create a bug report below."
+msgstr ""
+"Der NVIDIA-Treiber ist installiert, steuert aber den Bildschirm nicht, "
+"deshalb ist die Auflösung eingeschränkt. Sein Kernelmodul wird neu "
+"installiert; starten Sie danach neu. Hilft das nicht, erstellen Sie unten "
+"einen Fehlerbericht."
+
+#: qml/pages/RepairPage.qml:57
 msgid "Services that failed to start"
 msgstr "Dienste, die nicht starten konnten"
 
-#: qml/pages/RepairPage.qml:52
+#: qml/pages/RepairPage.qml:58
 msgid ""
 "These background services stopped with an error. They are restarted. If one "
 "keeps failing, create a bug report below."
@@ -1932,15 +1976,15 @@ msgstr ""
 "gestartet. Falls einer weiter fehlschlägt, erstellen Sie unten einen "
 "Fehlerbericht."
 
-#: qml/pages/RepairPage.qml:53
+#: qml/pages/RepairPage.qml:59
 msgid "Restart"
 msgstr "Neu starten"
 
-#: qml/pages/RepairPage.qml:54
+#: qml/pages/RepairPage.qml:60
 msgid "Little free disk space"
 msgstr "Wenig freier Speicherplatz"
 
-#: qml/pages/RepairPage.qml:55
+#: qml/pages/RepairPage.qml:61
 msgid ""
 "Updates can fail when the disk is full. Old snapshots, the package cache and "
 "unused Flatpak runtimes are removed."
@@ -1948,37 +1992,37 @@ msgstr ""
 "Updates können fehlschlagen, wenn die Festplatte voll ist. Alte Snapshots, "
 "der Paket-Cache und ungenutzte Flatpak-Laufzeitumgebungen werden entfernt."
 
-#: qml/pages/RepairPage.qml:56
+#: qml/pages/RepairPage.qml:62
 msgid "Free space"
 msgstr "Platz freigeben"
 
-#: qml/pages/RepairPage.qml:57
+#: qml/pages/RepairPage.qml:63
 msgid "Flathub is missing"
 msgstr "Flathub fehlt"
 
-#: qml/pages/RepairPage.qml:58
+#: qml/pages/RepairPage.qml:64
 msgid "Discover cannot show Flatpak apps without Flathub. It is added again."
 msgstr ""
 "Ohne Flathub kann Discover keine Flatpak-Apps anzeigen. Es wird wieder "
 "hinzugefügt."
 
-#: qml/pages/RepairPage.qml:59
+#: qml/pages/RepairPage.qml:65
 msgid "Add Flathub"
 msgstr "Flathub hinzufügen"
 
-#: qml/pages/RepairPage.qml:60
+#: qml/pages/RepairPage.qml:66
 msgid "The check itself failed"
 msgstr "Die Prüfung selbst ist fehlgeschlagen"
 
-#: qml/pages/RepairPage.qml:61
+#: qml/pages/RepairPage.qml:67
 msgid "Please create a bug report below."
 msgstr "Bitte erstellen Sie unten einen Fehlerbericht."
 
-#: qml/pages/RepairPage.qml:70
+#: qml/pages/RepairPage.qml:76
 msgid "Trust this key?"
 msgstr "Diesem Schlüssel vertrauen?"
 
-#: qml/pages/RepairPage.qml:71
+#: qml/pages/RepairPage.qml:77
 msgid ""
 "Package source and fingerprint:\n"
 "%1\n"
@@ -1990,27 +2034,27 @@ msgstr ""
 "\n"
 "Mit diesem Schlüssel signierte Pakete können das ganze System verändern."
 
-#: qml/pages/RepairPage.qml:85
+#: qml/pages/RepairPage.qml:91
 msgid "Check"
 msgstr "Prüfung"
 
-#: qml/pages/RepairPage.qml:91
+#: qml/pages/RepairPage.qml:97
 msgid "Checking the system …"
 msgstr "System wird geprüft …"
 
-#: qml/pages/RepairPage.qml:92
+#: qml/pages/RepairPage.qml:98
 msgid "System check"
 msgstr "Systemprüfung"
 
-#: qml/pages/RepairPage.qml:93
+#: qml/pages/RepairPage.qml:99
 msgid "No known problems found"
 msgstr "Keine bekannten Probleme gefunden"
 
-#: qml/pages/RepairPage.qml:94
+#: qml/pages/RepairPage.qml:100
 msgid "Problems found: %1"
 msgstr "Gefundene Probleme: %1"
 
-#: qml/pages/RepairPage.qml:95
+#: qml/pages/RepairPage.qml:101
 msgid ""
 "Looks for common problems: package database, repositories, missing "
 "dependencies, codec mix, repository keys, NVIDIA module, failed services, "
@@ -2020,15 +2064,15 @@ msgstr ""
 "Abhängigkeiten, Codec-Mischung, Paketquellen-Schlüssel, NVIDIA-Modul, "
 "fehlgeschlagene Dienste, Speicherplatz und Flathub."
 
-#: qml/pages/RepairPage.qml:102
+#: qml/pages/RepairPage.qml:108
 msgid "Check again"
 msgstr "Erneut prüfen"
 
-#: qml/pages/RepairPage.qml:137
+#: qml/pages/RepairPage.qml:143
 msgid "Refresh repositories"
 msgstr "Paketquellen aktualisieren"
 
-#: qml/pages/RepairPage.qml:138
+#: qml/pages/RepairPage.qml:144
 msgid ""
 "Reloads the package lists. Helps when Discover or an installation reports "
 "outdated or broken repository data."
@@ -2036,15 +2080,15 @@ msgstr ""
 "Lädt die Paketlisten neu. Hilft, wenn Discover oder eine Installation "
 "veraltete oder fehlerhafte Paketquellen meldet."
 
-#: qml/pages/RepairPage.qml:141
+#: qml/pages/RepairPage.qml:147
 msgid "Refresh"
 msgstr "Aktualisieren"
 
-#: qml/pages/RepairPage.qml:147
+#: qml/pages/RepairPage.qml:153
 msgid "Clean package cache"
 msgstr "Paket-Cache leeren"
 
-#: qml/pages/RepairPage.qml:148
+#: qml/pages/RepairPage.qml:154
 msgid ""
 "Deletes downloaded package files and cached repository data to free disk "
 "space."
@@ -2052,15 +2096,15 @@ msgstr ""
 "Löscht heruntergeladene Pakete und zwischengespeicherte Paketquellen-Daten, "
 "um Speicherplatz freizugeben."
 
-#: qml/pages/RepairPage.qml:151
+#: qml/pages/RepairPage.qml:157
 msgid "Clean"
 msgstr "Leeren"
 
-#: qml/pages/RepairPage.qml:157
+#: qml/pages/RepairPage.qml:163
 msgid "Flatpak cleanup"
 msgstr "Flatpak aufräumen"
 
-#: qml/pages/RepairPage.qml:158
+#: qml/pages/RepairPage.qml:164
 msgid ""
 "Removes runtimes no app needs anymore, or repairs a broken Flatpak "
 "installation."
@@ -2068,24 +2112,24 @@ msgstr ""
 "Entfernt Laufzeitumgebungen, die keine App mehr braucht, oder repariert eine "
 "defekte Flatpak-Installation."
 
-#: qml/pages/RepairPage.qml:161
+#: qml/pages/RepairPage.qml:167
 msgid "Remove unused"
 msgstr "Unbenutzte entfernen"
 
-#: qml/pages/RepairPage.qml:173
+#: qml/pages/RepairPage.qml:179
 msgid "Rebuild package database"
 msgstr "Paketdatenbank neu aufbauen"
 
-#: qml/pages/RepairPage.qml:174
+#: qml/pages/RepairPage.qml:180
 msgid "Helps when installing or updating stops with an \"rpmdb\" error."
 msgstr ""
 "Hilft, wenn Installation oder Update mit einem „rpmdb“-Fehler abbricht."
 
-#: qml/pages/RepairPage.qml:183
+#: qml/pages/RepairPage.qml:189
 msgid "Rebuild boot files"
 msgstr "Startdateien neu erstellen"
 
-#: qml/pages/RepairPage.qml:184
+#: qml/pages/RepairPage.qml:190
 msgid ""
 "Creates the initramfs of every kernel and the boot menu again. Helps when "
 "the system hangs at startup or a driver is missing after a kernel update."
@@ -2093,19 +2137,19 @@ msgstr ""
 "Erstellt die Initramfs aller Kernel und das Bootmenü neu. Hilft, wenn das "
 "System beim Start hängt oder nach einem Kernel-Update ein Treiber fehlt."
 
-#: qml/pages/RepairPage.qml:189
+#: qml/pages/RepairPage.qml:195
 msgid "Rebuild boot files?"
 msgstr "Startdateien neu erstellen?"
 
-#: qml/pages/RepairPage.qml:190
+#: qml/pages/RepairPage.qml:196
 msgid "This takes a minute or two. Restart the computer afterwards."
 msgstr "Das dauert ein bis zwei Minuten. Starten Sie den Computer danach neu."
 
-#: qml/pages/RepairPage.qml:197
+#: qml/pages/RepairPage.qml:203
 msgid "Go back to an earlier state"
 msgstr "Zu einem früheren Zustand zurückkehren"
 
-#: qml/pages/RepairPage.qml:198
+#: qml/pages/RepairPage.qml:204
 msgid ""
 "If nothing here helps: restart, choose \"Start bootloader from a read-only "
 "snapshot\" in the boot menu and pick the state before the problem. NazoOS "
@@ -2115,15 +2159,15 @@ msgstr ""
 "read-only snapshot“ wählen und den Zustand vor dem Problem auswählen. NazoOS "
 "Update bietet dann an, diesen Zustand dauerhaft zu übernehmen."
 
-#: qml/pages/RepairPage.qml:206
+#: qml/pages/RepairPage.qml:212
 msgid "Get help"
 msgstr "Hilfe bekommen"
 
-#: qml/pages/RepairPage.qml:210
+#: qml/pages/RepairPage.qml:216
 msgid "Bug report"
 msgstr "Fehlerbericht"
 
-#: qml/pages/RepairPage.qml:211
+#: qml/pages/RepairPage.qml:217
 msgid ""
 "Saves system information, errors since startup, repositories and recent "
 "updates to a text file in your home folder. Look through it before you share "
@@ -2133,11 +2177,11 @@ msgstr ""
 "letzten Updates in einer Textdatei in Ihrem Persönlichen Ordner. Sehen Sie "
 "sie vor dem Teilen durch: Sie enthält Gerätenamen und Ihren Benutzernamen."
 
-#: qml/pages/RepairPage.qml:213
+#: qml/pages/RepairPage.qml:219
 msgid "Create report"
 msgstr "Bericht erstellen"
 
-#: qml/pages/RepairPage.qml:218
+#: qml/pages/RepairPage.qml:224
 msgid "Report on GitHub"
 msgstr "Auf GitHub melden"
 

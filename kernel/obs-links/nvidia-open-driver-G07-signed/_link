@@ -1,0 +1,9 @@
+<link project="openSUSE:Factory" package="nvidia-open-driver-G07-signed">
+  <!-- Factory, not Slowroll: Slowroll's update repo copies kernel + NVIDIA KMPs from Factory between snapshots (ADR 0038) -->
+  <patches>
+    <!-- NazoOS: skip the CUDA flavor (needs kernel-default) -->
+    <apply name="nazoos-no-cuda.diff"/>
+    <!-- NazoOS: the module requires NVIDIA's user space of exactly its version (ADR 0038) -->
+    <apply name="nazoos-userspace-lock.diff"/>
+  </patches>
+</link>

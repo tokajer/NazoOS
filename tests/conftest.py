@@ -6,7 +6,7 @@ import subprocess
 
 import pytest
 
-from nazoos_common import grub, helper, proc, rpmkeys
+from nazoos_common import grub, helper, nvidia, proc, rpmkeys
 
 
 
@@ -15,6 +15,14 @@ def no_shipped_keys(monkeypatch):
     # rpmkeys.refresh_shipped() runs in every update check: the key files
     # of the machine running the tests must not reach rpm/gpg
     monkeypatch.setattr(rpmkeys, "SHIPPED", ())
+
+
+@pytest.fixture(autouse=True)
+def no_nvidia(monkeypatch):
+    # Update, notifier, repair check and bug report ask for NVIDIA's user
+    # space: a test machine with an NVIDIA driver must not change them.
+    # test_nvidia.py keeps the real function from import time
+    monkeypatch.setattr(nvidia, "userspace_version", lambda: None)
 
 
 class FakeRoot:

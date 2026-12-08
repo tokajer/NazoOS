@@ -1,4 +1,14 @@
 -------------------------------------------------------------------
+Tue Dec  8 12:00:00 UTC 2026 - tokajer <tokajer@tokajer.at>
+
+- New nvidia.py: NVIDIA user space vs. the boot kernel's module
+  (mismatch), NVIDIA GPU without nvidia KMS (kms_missing), align() as
+  root installs the user space of the module's version (ADR 0039);
+  modinfo from /usr/sbin when it is not in PATH (normal users on
+  openSUSE)
+- api 19
+
+-------------------------------------------------------------------
 Fri Dec  4 12:00:00 UTC 2026 - tokajer <tokajer@tokajer.at>
 
 - New rpmkeys.py: replace a trusted signing key when NazoOS ships a

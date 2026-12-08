@@ -27,6 +27,8 @@ Choose the driver that matches your card:
 
 Restart after the installation.
 
+**Low screen resolution after an update** (e.g. 800x600, only one resolution to choose): the NVIDIA driver does not run. Usually the driver and its kernel module have different versions. Open **Repair**: it shows "NVIDIA driver does not match its kernel module" or "NVIDIA driver not active"; click the button and restart. Until then you can start the openSUSE kernel from the boot menu (**Advanced options**). If it stays, click **Create report** under **Bug report** on the Repair page and attach the file to a bug report: it contains the driver and module versions.
+
 ### Video acceleration in Firefox
 
 On computers with only an NVIDIA card, the Drivers page offers **Video acceleration in Firefox** once the NVIDIA driver is installed. It installs `nvidia-vaapi-driver`, so Firefox decodes web videos on the graphics card instead of the CPU. Before you enable it, read the notice in the dialog:

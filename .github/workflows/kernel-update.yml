@@ -9,6 +9,8 @@
 # - push to main that changes kernel/: build and commit
 # - by hand: Actions → Kernel update → Run workflow (force = even if
 #   OBS already has the newest version)
+# - daily: NVIDIA's repo dropped the user space version our NVIDIA KMP
+#   requires → issue (ADR 0038)
 # Errors open an issue (or comment on the open one).
 # Secrets: OBS_USER, OBS_PASSWORD – bot account that is maintainer of
 # home:Tokajer:nazoos:kernel/kernel-source only. See kernel/README.md.
@@ -61,7 +63,7 @@ jobs:
           # refresh instead of failing with "No provider of 'git'"
           for i in 1 2 3 4 5; do zypper -n ref && break
             [ "$i" = 5 ] && exit 1; echo "refresh failed, retry in 2 min"; sleep 120; done
-          zypper -n in --no-recommends git curl osc gh tar gzip
+          zypper -n in --no-recommends git curl osc gh tar gzip zstd
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -93,6 +95,51 @@ jobs:
           echo "action=$action"
           { cat versions; echo "action=$action"; } >> "$GITHUB_OUTPUT"
           echo "Slowroll: Linux $upstream (series $series, kernel-source $commit), OBS: $obs (${obs_commit:-commit unknown}), patches for $pinned → **$action**" >> "$GITHUB_STEP_SUMMARY"
+          echo "NVIDIA G07: module $nvidia_kmp (Factory), newest user space $nvidia_newest, user space for the module in NVIDIA's repo: **$nvidia_match**" >> "$GITHUB_STEP_SUMMARY"
+          echo "Published: kmp-nazoos $nvidia_ours, Slowroll update kmp-default $nvidia_update (drift: **$nvidia_drift**), Slowroll update kernel-default $kernel_update" >> "$GITHUB_STEP_SUMMARY"
+
+      # The KMP requires nvidia-common-G07 of exactly its version (ADR 0038).
+      # Users stay on that version while NVIDIA moves on (normal, Factory
+      # lags a bit). Only if NVIDIA's repo drops it, nothing can be installed.
+      # Our published kmp-nazoos vs. the kmp-default openSUSE kernel users
+      # get from Slowroll's update repo (ADR 0039). OBS rebuilds the
+      # Factory link within hours, so a daily run that still sees a
+      # difference means: link not uploaded, build failed or not published
+      - name: Report NVIDIA module drift
+        if: steps.check.outputs.nvidia_drift == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          OURS: ${{ steps.check.outputs.nvidia_ours }}
+          UPDATE: ${{ steps.check.outputs.nvidia_update }}
+        run: |
+          title="NVIDIA KMP drift: ours $OURS, Slowroll update $UPDATE"
+          if [ "$(gh issue list --state open --search "\"$title\" in:title" --json number --jq length)" = 0 ]; then
+            gh issue create --title "$title" --body "kmp-nazoos in home:Tokajer:nazoos:kernel is $OURS, Slowroll's update repo ships kmp-default $UPDATE. Users of kernel-nazoos stay on NVIDIA user space $OURS (ADR 0038 lock), users of the openSUSE kernel move to $UPDATE.
+
+          Check: \`osc results home:Tokajer:nazoos:kernel nvidia-open-driver-G07-signed\` (failed? unresolvable?), and that kernel/obs-links/ matches OBS (\`kernel/upload-links.sh\`). Close this issue when both are equal.
+
+          Found by: $RUN_URL"
+          fi
+
+      - name: Report missing NVIDIA user space
+        if: steps.check.outputs.nvidia_match == 'no'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          KMP: ${{ steps.check.outputs.nvidia_kmp }}
+          NEWEST: ${{ steps.check.outputs.nvidia_newest }}
+        run: |
+          title="NVIDIA user space $KMP missing in NVIDIA's repo"
+          if [ "$(gh issue list --state open --search "\"$title\" in:title" --json number --jq length)" = 0 ]; then
+            gh issue create --title "$title" --body "Our nvidia-open-driver-G07-signed-kmp-nazoos (linked from openSUSE:Factory) is $KMP and requires nvidia-common-G07 = $KMP (ADR 0038). NVIDIA's repo no longer has that version (newest: $NEWEST): new NVIDIA installs with kernel-nazoos fail, updates hold the user space.
+
+          Usually fixes itself: Factory's next NVIDIA update brings a version NVIDIA's repo has, OBS rebuilds the link on its own (kernel/obs-links/).
+
+          Found by: $RUN_URL"
+          fi
 
       - name: Report new kernel series
         if: steps.check.outputs.action == 'series'

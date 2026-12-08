@@ -678,6 +678,22 @@ def test_repair_nvidia_without_driver(monkeypatch, fake_root):
         repair_fixes.repair_nvidia([])
 
 
+def test_repair_nvidia_aligns_a_version_mismatch(monkeypatch, fake_root):
+    found = {"kernel": "7.3.7-1-nazoos", "module": "620.70.06",
+             "userspace": "620.73.04"}
+    aligned = []
+    monkeypatch.setattr(repair_fixes.nvidia, "boot_kernel",
+                        lambda: "7.3.7-1-nazoos")
+    monkeypatch.setattr(repair_fixes.nvidia, "mismatch",
+                        lambda kver: found if kver == "7.3.7-1-nazoos"
+                        else None)
+    monkeypatch.setattr(repair_fixes.nvidia, "align", aligned.append)
+    repair_fixes.repair_nvidia([])
+    assert aligned == [found]
+    # Only the refresh: no module reinstall, no dracut of its own
+    assert fake_root.calls == [repair_fixes.ZYPPER + ["refresh"]]
+
+
 def test_firewall_zone_moves_the_interface_to_the_waydroid_zone(
         monkeypatch, fake_root):
     monkeypatch.setattr(apps.proc, "rc", lambda cmd: 0)

@@ -455,6 +455,54 @@ def test_update_keeps_flatpaks_that_failed_to_update(monkeypatch):
     assert written[-1]["packages"] == [] and written[-1]["error"] == ""
 
 
+FOUND = {"kernel": "7.3.7-1-nazoos", "module": "620.70.06",
+         "userspace": "620.73.04"}
+
+
+def _plain_update(monkeypatch, written):
+    monkeypatch.setattr(update, "run", lambda *a, **k: 0)
+    monkeypatch.setattr(check, "dup_preview", lambda *a: ([], []))
+    monkeypatch.setattr(check, "mirrors_behind", lambda _pkgs: None)
+    monkeypatch.setattr(update, "run_dup", lambda _cmd: False)
+    monkeypatch.setattr(update, "after_update_extras", lambda *a: None)
+    monkeypatch.setattr(update, "capture",
+                        lambda cmd: subprocess.CompletedProcess(cmd, 0))
+    monkeypatch.setattr(check, "flatpak_updates", lambda: [])
+    monkeypatch.setattr(update.status, "write", written.append)
+
+
+def test_update_aligns_the_nvidia_user_space(monkeypatch):
+    written, aligned = [], []
+    _plain_update(monkeypatch, written)
+    left = [FOUND, None]
+    monkeypatch.setattr(update.nvidia, "mismatch", lambda: left.pop(0))
+    monkeypatch.setattr(update.nvidia, "align", aligned.append)
+    update.update([])
+    assert aligned == [FOUND]
+    assert written[-1]["nvidia_mismatch"] is None
+
+
+def test_update_reports_a_mismatch_it_cannot_fix(monkeypatch):
+    written = []
+    _plain_update(monkeypatch, written)
+    monkeypatch.setattr(update.nvidia, "mismatch", lambda: FOUND)
+
+    def broken(_found):
+        raise update.Fail("no NVIDIA user space packages found")
+
+    monkeypatch.setattr(update.nvidia, "align", broken)
+    with pytest.raises(update.Fail) as e:
+        update.update([])
+    assert e.value.args[0].startswith("the update is installed, but the "
+                                      "NVIDIA driver")
+    # The update itself is done and written down
+    assert written[-1]["nvidia_mismatch"] == FOUND
+
+
+def test_check_keeps_the_nvidia_mismatch_of_the_update():
+    assert "nvidia_mismatch" in update.status.UPDATE_KEYS
+
+
 def test_update_rejects_unknown_arguments():
     with pytest.raises(Fail):
         update.update(["--unused"])

@@ -27,7 +27,7 @@ Requires:       gpg2
 # output survives a closed GUI; 16: zypper.wait_for_lock;
 # 17: kernel.nvidia_closed_only, stage2_state closed_gpu;
 # 18: rpmkeys.py)
-Provides:       nazoos-common(api) = 18
+Provides:       nazoos-common(api) = 19
 # nazoos_common.qt only; the root helpers use the other modules
 Recommends:     python3-pyside6
 

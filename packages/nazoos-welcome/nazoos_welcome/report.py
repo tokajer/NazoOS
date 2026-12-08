@@ -8,7 +8,7 @@ import re
 import time
 from pathlib import Path
 
-from nazoos_common import mok, proc, zypper
+from nazoos_common import mok, nvidia, proc, zypper
 
 from . import query, units
 
@@ -57,6 +57,39 @@ def sysinfo(state=None):
     return "\n".join(lines)
 
 
+def display_info():
+    """NVIDIA user space vs. module per kernel, DRM drivers, origin of
+    the driver and kernel packages, kernel log lines about the GPU
+    (ADR 0039: the 800x600 case of 2026-12-08 took five rounds)."""
+    lines = [f"DRM drivers: {', '.join(nvidia.kms_drivers()) or '-'}",
+             f"NVIDIA GPU: {nvidia.nvidia_gpu()}",
+             f"NVIDIA user space: {nvidia.userspace_version() or '-'}",
+             f"Boot kernel: {nvidia.boot_kernel()}"]
+    kvers = []
+    for moddir in (Path("/usr/lib/modules"), Path("/lib/modules")):
+        try:
+            kvers = sorted(d.name for d in moddir.iterdir() if d.is_dir())
+        except OSError:
+            continue
+        if kvers:
+            break
+    for kver in kvers:
+        lines.append(f"nvidia module for {kver}: "
+                     f"{nvidia.module_version(kver) or '-'}")
+    # DISTURL tells Factory copies from Slowroll snapshot builds
+    lines.append("")
+    lines += sorted(proc.out(
+        ["rpm", "-qa", "--qf",
+         "%{NAME}-%{VERSION}-%{RELEASE} %{DISTURL}\n",
+         "nvidia*", "libnvidia*", "kernel-default", "kernel-longterm",
+         "kernel-nazoos"]).splitlines())
+    lines.append("")
+    lines.append(proc.out(
+        ["journalctl", "--boot", "--dmesg", "--no-pager", "--lines=200",
+         "--grep=nvidia|NVRM|drm", "--output=short-monotonic"]))
+    return "\n".join(lines)
+
+
 def report(state, findings, log):
     """Write a bug report to the home folder, return its path."""
     def section(title, text):
@@ -80,6 +113,7 @@ def report(state, findings, log):
     text += section("Kernel modules (GPU)", "\n".join(
         line for line in proc.read("/proc/modules").splitlines()
         if re.match(r"(amdgpu|nvidia\w*|i915|xe|nouveau) ", line)))
+    text += section("Display / NVIDIA", display_info())
     text += section("NazoOS Welcome log", log[-LOG_TAIL:])
     path = Path.home() / time.strftime("nazoos-report-%Y%m%d-%H%M%S.txt")
     path.write_text(text)

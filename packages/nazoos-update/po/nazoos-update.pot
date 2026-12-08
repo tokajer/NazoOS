@@ -28,7 +28,7 @@ msgid "another program is changing software right now; close it and try again"
 msgstr ""
 
 #: ../nazoos-common/nazoos_common/helper.py:106
-#: ../nazoos-common/nazoos_common/mok.py:37 nazoos_update/root/update.py:143
+#: ../nazoos-common/nazoos_common/mok.py:37 nazoos_update/root/update.py:159
 #, python-brace-format
 msgid "'{cmd}' failed (exit code {rc})"
 msgstr ""
@@ -58,6 +58,16 @@ msgstr ""
 #: ../nazoos-common/nazoos_common/helper.py:168
 #, python-brace-format
 msgid "program error: {detail}"
+msgstr ""
+
+#: ../nazoos-common/nazoos_common/nvidia.py:140
+msgid "no NVIDIA user space packages found"
+msgstr ""
+
+#: ../nazoos-common/nazoos_common/nvidia.py:147
+#, python-brace-format
+msgid ""
+"NVIDIA's user space {version} could not be installed (zypper exit code {rc})"
 msgstr ""
 
 #: ../nazoos-common/nazoos_common/qt.py:152
@@ -112,90 +122,101 @@ msgstr ""
 msgid "Making the snapshot permanent"
 msgstr ""
 
-#: nazoos_update/notify.py:145
+#: nazoos_update/notify.py:148
 msgid "Started from a snapshot"
 msgstr ""
 
-#: nazoos_update/notify.py:146
+#: nazoos_update/notify.py:149
 msgid ""
 "The system runs from an older, read-only snapshot. If everything works, you "
 "can make this state permanent."
 msgstr ""
 
-#: nazoos_update/notify.py:155
+#: nazoos_update/notify.py:160
+msgid "Graphics driver not active"
+msgstr ""
+
+#: nazoos_update/notify.py:161
+msgid ""
+"The NVIDIA driver does not run, so the screen resolution is limited. NazoOS "
+"Welcome can repair it."
+msgstr ""
+
+#: nazoos_update/notify.py:163 nazoos_update/notify.py:190
+#: nazoos_update/notify.py:215
+msgid "Fix"
+msgstr ""
+
+#: nazoos_update/notify.py:169
 msgid "Restart required"
 msgstr ""
 
-#: nazoos_update/notify.py:158 nazoos_update/notify.py:166
+#: nazoos_update/notify.py:172 nazoos_update/notify.py:180
 msgid "Open"
 msgstr ""
 
-#: nazoos_update/notify.py:163
+#: nazoos_update/notify.py:177
 msgid "NazoOS kernel runs stable"
 msgstr ""
 
-#: nazoos_update/notify.py:164
+#: nazoos_update/notify.py:178
 msgid ""
 "The NazoOS kernel started cleanly several times in a row. Remove the "
 "openSUSE kernel now?"
 msgstr ""
 
-#: nazoos_update/notify.py:173
+#: nazoos_update/notify.py:187
 msgid "Update needs your decision"
 msgstr ""
 
-#: nazoos_update/notify.py:174
+#: nazoos_update/notify.py:188
 msgid ""
 "The update cannot be installed automatically because of a package conflict."
 msgstr ""
 
-#: nazoos_update/notify.py:176 nazoos_update/notify.py:201
-msgid "Fix"
-msgstr ""
-
-#: nazoos_update/notify.py:181
+#: nazoos_update/notify.py:195
 msgid "Repository key needs your decision"
 msgstr ""
 
-#: nazoos_update/notify.py:182
+#: nazoos_update/notify.py:196
 msgid ""
 "A package source offers a signing key that is not trusted yet. Updates from "
 "it are blocked until you check the key."
 msgstr ""
 
-#: nazoos_update/notify.py:185
+#: nazoos_update/notify.py:199
 msgid "Check key"
 msgstr ""
 
-#: nazoos_update/notify.py:191
+#: nazoos_update/notify.py:205
 msgid "A package source does not respond"
 msgstr ""
 
-#: nazoos_update/notify.py:192
+#: nazoos_update/notify.py:206
 #, python-format
 msgid ""
 "The package source %s has not responded for several days, so updates are on "
 "hold. If you no longer need it, switch it off in Myrlyn (Repositories)."
 msgstr ""
 
-#: nazoos_update/notify.py:197
+#: nazoos_update/notify.py:211
 msgid "Update check does not work"
 msgstr ""
 
-#: nazoos_update/notify.py:198
+#: nazoos_update/notify.py:212
 msgid ""
 "NazoOS could not check for updates for several days. Is the computer "
 "connected to the internet?"
 msgstr ""
 
-#: nazoos_update/notify.py:205
+#: nazoos_update/notify.py:219
 #, python-format
 msgid "%d update is ready to install."
 msgid_plural "%d updates are ready to install."
 msgstr[0] ""
 msgstr[1] ""
 
-#: nazoos_update/notify.py:208
+#: nazoos_update/notify.py:222
 msgid "Updates available"
 msgstr ""
 
@@ -213,23 +234,23 @@ msgstr ""
 msgid "zypper failed (exit code {rc})"
 msgstr ""
 
-#: nazoos_update/root/check.py:193
+#: nazoos_update/root/check.py:195
 #, python-brace-format
 msgid "the signing key of repository {repo} is unknown or has changed"
 msgstr ""
 
-#: nazoos_update/root/check.py:196 nazoos_update/root/update.py:139
+#: nazoos_update/root/check.py:198 nazoos_update/root/update.py:155
 #, python-brace-format
 msgid ""
 "the package source {repo} does not respond; updates wait until it works "
 "again or it is switched off"
 msgstr ""
 
-#: nazoos_update/root/check.py:200
+#: nazoos_update/root/check.py:202
 msgid "the package sources could not be refreshed (no internet connection?)"
 msgstr ""
 
-#: nazoos_update/root/check.py:225 nazoos_update/root/update.py:151
+#: nazoos_update/root/check.py:227 nazoos_update/root/update.py:167
 #, python-brace-format
 msgid "the update needs a decision: {problem}"
 msgstr ""
@@ -279,12 +300,19 @@ msgstr ""
 msgid "the system was not started from a snapshot"
 msgstr ""
 
-#: nazoos_update/root/update.py:123
+#: nazoos_update/root/update.py:138
 #, python-brace-format
 msgid "the system update failed (zypper exit code {rc})"
 msgstr ""
 
-#: nazoos_update/root/update.py:170
+#: nazoos_update/root/update.py:188
+#, python-brace-format
+msgid ""
+"the update is installed, but the NVIDIA driver ({userspace}) does not match "
+"its kernel module ({module}): open NazoOS Welcome, page Repair"
+msgstr ""
+
+#: nazoos_update/root/update.py:194
 msgid ""
 "the update is installed, but the NazoOS kernel key is not enrolled: open "
 "NazoOS Welcome, page Kernel, \"Enroll key\""

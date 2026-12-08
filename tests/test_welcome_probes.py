@@ -383,3 +383,31 @@ def test_chromium_vaapi_stale(monkeypatch, tmp_path):
     assert probes._chromium_vaapi_stale() is True       # browser updated
     target.write_text("[Desktop Entry]\nmine\n")
     assert probes._chromium_vaapi_stale() is False      # user's own file
+
+
+def _nvidia_findings(monkeypatch, mismatch, kms_missing):
+    for fn in ("rpmdb_broken", "unsatisfied", "packman_mix",
+               "nvidia_module_missing", "low_space", "flathub_missing",
+               "repo_findings", "untrusted_keys"):
+        monkeypatch.setattr(repair_checks, fn, lambda: [])
+    monkeypatch.setattr(repair_checks.units, "failed_units",
+                        lambda user=False: [])
+    monkeypatch.setattr(repair_checks.nvidia, "mismatch", lambda: mismatch)
+    monkeypatch.setattr(repair_checks.nvidia, "kms_missing",
+                        lambda: kms_missing)
+    return repair_checks.check()
+
+
+def test_nvidia_version_finding(monkeypatch):
+    (f,) = _nvidia_findings(monkeypatch, {
+        "kernel": "7.3.7-1-nazoos", "module": "620.70.06",
+        "userspace": "620.73.04"}, True)
+    assert f["id"] == "nvidiaVersion" and f["fix"] == "repair-nvidia"
+    assert f["items"] == ["7.3.7-1-nazoos: module 620.70.06, "
+                          "driver 620.73.04"]
+
+
+def test_nvidia_kms_finding_only_without_mismatch(monkeypatch):
+    (f,) = _nvidia_findings(monkeypatch, None, True)
+    assert f["id"] == "nvidiaKms" and f["fix"] == "repair-nvidia"
+    assert _nvidia_findings(monkeypatch, None, False) == []

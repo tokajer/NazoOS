@@ -16,12 +16,15 @@ Other notifications:
 | Repository key needs your decision | A package source offers a signing key NazoOS does not trust yet, so it gets no updates | **Check key** opens NazoOS Welcome → Repair. Compare the fingerprint shown there with the one on the provider's website, and only then click **Trust key** |
 | Update check does not work | No successful check for several days | Check the internet connection, then **Check now** |
 | Started from a snapshot | The computer runs an older state from the boot menu | See "Going back to a snapshot" below |
+| Graphics driver not active | The NVIDIA driver does not run, the screen has a low resolution (e.g. 800x600) | **Fix** opens NazoOS Welcome → Repair, see below |
 
 Discover's own update notifications are switched off, so you only get one notification per update.
 
 ## Updating
 
 **Update now** asks for your password and then installs all system updates (`zypper dist-upgrade`) and all Flatpak updates. Keep the computer on until it is done. If a restart is needed, the window shows **Restart now**.
+
+After the update NazoOS checks that the NVIDIA driver has the same version as its kernel module and switches the driver to the module's version if not. Without that check, the next start would have no NVIDIA driver and only a low screen resolution. If it cannot fix it, the update says so: open NazoOS Welcome → **Repair**.
 
 Before every update a **snapshot** of the system is taken automatically, and one after it. NazoOS does not take snapshots on a timer: they are made before and after updates and software changes, and when you create one yourself. Your files in your home folder are not part of snapshots and are never changed by a rollback.
 

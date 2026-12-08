@@ -1,0 +1,14 @@
+--- preamble
++++ preamble
+@@ -17,6 +17,11 @@
+ %endif
+ %endif
+ Requires: (nvidia-common-G07 = %{-v*} if nvidia-compute-utils-G07 = %{-v*})
++# NazoOS: hard lock to NVIDIA's user space of exactly this version. The
++# condition above is empty as soon as the versions differ, and with a
++# second KMP flavor of another version (e.g. -kmp-longterm) zypper moves
++# the user space away from this module: no GSP firmware, no KMS.
++Requires: nvidia-common-G07 = %{-v*}
+ # Workaround: Require update-alternatives on SLE16.1/Leap 16.1 and
+ # later as long as CUDA packages have not been adjusted yet (bsc#1267820)
+ %if 0%{?suse_version} >= 1610

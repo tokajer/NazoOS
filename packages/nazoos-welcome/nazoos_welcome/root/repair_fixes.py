@@ -13,7 +13,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from nazoos_common import helper, kernel, proc, repos
+from nazoos_common import helper, kernel, nvidia, proc, repos
 from nazoos_common.grub import grub_refresh
 from nazoos_common.helper import Fail, arg, say
 from nazoos_common.zypper import ZYPPER, ZYPPER_IN, offered_keys
@@ -160,6 +160,15 @@ def repair_packman(_args):
 
 
 def repair_nvidia(_args):
+    helper.run(ZYPPER + ["refresh"])
+    # Module and user space of different versions (ADR 0039): the user
+    # space follows the boot kernel's module, and the running one's
+    for kver in dict.fromkeys([nvidia.boot_kernel(), os.uname().release]):
+        found = nvidia.mismatch(kver)
+        if found:
+            nvidia.align(found)
+            say("Restart the computer to load the NVIDIA driver.")
+            return
     release = os.uname().release
     flavor = release.rsplit("-", 1)[-1]
     # The module type that is installed for any kernel: G06 exists as open
@@ -180,7 +189,6 @@ def repair_nvidia(_args):
                 break
         else:
             raise Fail("no NVIDIA driver is installed")
-    helper.run(ZYPPER + ["refresh"])
     helper.run(ZYPPER_IN + ["--force", kmp])
     helper.run(["dracut", "--force", "--kver", release])
     say("Restart the computer to load the NVIDIA driver.")

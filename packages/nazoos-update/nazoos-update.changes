@@ -1,4 +1,14 @@
 -------------------------------------------------------------------
+Tue Dec  8 12:00:00 UTC 2026 - tokajer <tokajer@tokajer.at>
+
+- After the update: NVIDIA user space aligned with the boot kernel's
+  module; a mismatch that is left fails the update with a hint to
+  Welcome → Repair and stays in the status (nvidia_mismatch)
+- Notification "Graphics driver not active" (once per boot, opens
+  Welcome → Repair) when an NVIDIA GPU runs without nvidia KMS
+- Requires nazoos-common(api) >= 19
+
+-------------------------------------------------------------------
 Fri Dec  4 12:00:00 UTC 2026 - tokajer <tokajer@tokajer.at>
 
 - check and update refresh extended signing keys from the shipped

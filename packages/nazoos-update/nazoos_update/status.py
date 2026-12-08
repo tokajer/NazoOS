@@ -24,8 +24,9 @@ ERROR_REFRESH = "refresh"
 ERROR_CONFLICT = "conflict"
 ERROR_KEY = "key"
 # Written by an update; later checks keep them (collect() hides
-# needs_reboot after the next boot)
-UPDATE_KEYS = ("needs_reboot", "updated")
+# needs_reboot after the next boot). nvidia_mismatch: the update could
+# not align NVIDIA's user space with the boot kernel's module (ADR 0039)
+UPDATE_KEYS = ("needs_reboot", "updated", "nvidia_mismatch")
 
 
 def read_status():

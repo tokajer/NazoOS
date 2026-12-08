@@ -17,8 +17,11 @@ its `kernel-default.spec`; a commit of branch `stable` = OBS
 | `fetch-patches.sh` | Downloads the patches of `patches.list` |
 | `make-obs-package.sh` | Builds the OBS source package of `kernel-nazoos` |
 | `upload-obs.sh` | Commits that package to OBS |
-| `check-update.sh` | Compares Slowroll's kernel-source commit with the one kernel-nazoos in OBS was made from |
+| `check-update.sh` | Compares Slowroll's kernel-source commit with the one kernel-nazoos in OBS was made from; the NVIDIA module version with NVIDIA's user space; our published kmp-nazoos with the kmp-default of Slowroll's update repo |
+| `obs-links/` | `_link` + link patches of the openSUSE packages we rebuild in OBS (the source of truth, OBS gets them from here) |
+| `upload-links.sh` | Commits `obs-links/` to OBS (only packages that differ) |
 | [`../.github/workflows/kernel-update.yml`](../.github/workflows/kernel-update.yml) | Does all of it automatically |
+| [`../.github/workflows/obs-links.yml`](../.github/workflows/obs-links.yml) | Runs `upload-links.sh` on a push that changes `obs-links/` |
 
 ## Build the OBS package
 
@@ -52,7 +55,10 @@ osc mkpac kernel-source
 # No links needed: kernel-source carries a _multibuild (written by
 # make-obs-package.sh) that builds kernel-nazoos and kernel-syms as flavors
 # Kernel modules: built for every flavor in kernel-syms -> *-kmp-nazoos
-osc linkpac openSUSE:Slowroll nvidia-open-driver-G07-signed home:Tokajer:nazoos:kernel
+osc linkpac openSUSE:Factory nvidia-open-driver-G07-signed home:Tokajer:nazoos:kernel
+# _link and patches then come from obs-links/ (./upload-links.sh): no CUDA
+# flavor, and the module requires nvidia-common-G07 of exactly its own
+# version (otherwise zypper can move NVIDIA's user space away from it)
 osc linkpac openSUSE:Slowroll xone home:Tokajer:nazoos:kernel
 osc linkpac openSUSE:Slowroll xpadneo home:Tokajer:nazoos:kernel
 # Our own KMP (not in openSUSE, kernel-nazoos only): spec from GitHub
@@ -79,6 +85,24 @@ the kernel's install script queues it for MokManager
 `make-obs-package.sh` adds `# NazoOS base: kernel-source <commit> (openSUSE:Slowroll)`
 as the second line of `kernel-nazoos.spec`: the spec's own `git_commit` is our
 local branch, `check-update.sh` reads Slowroll's commit from this line.
+
+## OBS links (`obs-links/`, ADR 0038/0039)
+
+Packages we take from openSUSE and only patch (link packages) keep their
+`_link` and patches in `obs-links/<package>/`. Change them there and push:
+the workflow `obs-links.yml` commits them to OBS. By hand:
+
+```sh
+./upload-links.sh          # osc checkout --unexpand-link in ~/nazoos-kernel/obs-links/, rsync, osc ci
+```
+
+`--unexpand-link`: a normal checkout of a link package contains the
+expanded sources of the link target; we only want `_link` + patches.
+
+One time per package: the bot (`OBS_USER`) must be maintainer of it,
+like of kernel-source:
+`osc meta pkg -e home:Tokajer:nazoos:kernel nvidia-open-driver-G07-signed`
+→ `<person userid="BOT" role="maintainer"/>`.
 
 ## Automatic updates (GitHub workflow `kernel-update.yml`)
 

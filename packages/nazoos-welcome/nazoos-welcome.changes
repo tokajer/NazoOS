@@ -1,4 +1,14 @@
 -------------------------------------------------------------------
+Tue Dec  8 12:00:00 UTC 2026 - tokajer <tokajer@tokajer.at>
+
+- Repair: findings "nvidiaVersion" (module and user space differ)
+  and "nvidiaKms" (NVIDIA GPU without nvidia KMS); repair-nvidia aligns
+  the user space before reinstalling the module (ADR 0039)
+- Bug report: section "Display / NVIDIA" (DRM drivers, versions per
+  kernel, package origin via DISTURL, kernel log lines)
+- Requires nazoos-common(api) >= 19
+
+-------------------------------------------------------------------
 Fri Dec  4 12:00:00 UTC 2026 - tokajer <tokajer@tokajer.at>
 
 - Adding an opt-in repo again also replaces its trusted key with the

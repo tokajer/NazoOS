@@ -1,0 +1,13 @@
+--- nvidia-open-driver-G07-signed.spec	2026-10-10 18:20:12.851321303 +0200
++++ nvidia-open-driver-G07-signed.spec	2026-10-10 18:20:12.891679317 +0200
+@@ -56,6 +56,10 @@
+ %endif
+ Name:           nvidia-open-driver-G07-signed%{?with_cuda:-cuda}
+ %if %{with cuda}
++# NazoOS: no CUDA variant (it needs kernel-default, we only build kernel-nazoos)
++ExclusiveArch:  do_not_build
++%endif
++%if %{with cuda}
+ Version:        %{cuda_version}
+ %else
+ Version:        %{gfx_version}

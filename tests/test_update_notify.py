@@ -215,3 +215,18 @@ def test_failed_source_gets_its_own_error_text():
     assert named["title"] == "A package source does not respond"
     assert "Packman" in named["body"]
     assert named["key"] == plain["key"]
+
+
+def test_nvidia_kms_missing_opens_the_repair_page():
+    items = notify.pending(state(count=2), NOW, False, True,
+                           nvidia_kms=True, boot=123)
+    item = items[0]
+    assert item["key"] == "nvidia-kms-123"
+    assert item["command"] == ["nazoos-welcome", "--page", "repair"]
+    assert item["urgency"] == "critical"
+    # The updates notification still comes, after it
+    assert [i["key"].split("-")[0] for i in items[1:]] == ["updates"]
+
+
+def test_nvidia_kms_needs_welcome():
+    assert notify.pending(state(), NOW, False, False, nvidia_kms=True) == []

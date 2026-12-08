@@ -17,7 +17,7 @@ import time
 import uuid
 from pathlib import Path
 
-from nazoos_common import kernel, proc
+from nazoos_common import kernel, nvidia, proc
 from nazoos_common.files import write_atomic
 
 from . import status
@@ -137,8 +137,11 @@ def _item(key, title, body, action, page, icon="system-software-update",
             "command": command, "remind": remind}
 
 
-def pending(st, now, stage2_ready, has_welcome):
-    """The notifications that apply to status ST, as dicts for _send."""
+def pending(st, now, stage2_ready, has_welcome, nvidia_kms=False,
+            boot=0):
+    """The notifications that apply to status ST, as dicts for _send.
+    NVIDIA_KMS: NVIDIA driver installed but not driving the display
+    (nvidia.kms_missing()), BOOT: start time of this boot."""
     snap = st["snapshot"]
     if snap:
         return [_item(f"snapshot-{snap}",
@@ -150,6 +153,17 @@ def pending(st, now, stage2_ready, has_welcome):
                       urgency="critical")]
 
     items = []
+    if nvidia_kms and has_welcome:
+        # Once per boot: after a fix and a restart it is gone
+        items.append(_item(
+            f"nvidia-kms-{boot}",
+            _("Graphics driver not active"),
+            _("The NVIDIA driver does not run, so the screen resolution is "
+              "limited. NazoOS Welcome can repair it."),
+            _("Fix"), "", icon="dialog-warning", urgency="critical",
+            command=["nazoos-welcome", "--page", "repair"],
+            remind=8 * 24 * 3600))
+
     if st.get("needs_reboot"):
         items.append(_item(f"reboot-{st.get('updated', 0)}",
                            _("Restart required"),
@@ -212,7 +226,8 @@ def pending(st, now, stage2_ready, has_welcome):
 
 def _pending_now():
     return pending(status.collect(), int(time.time()), kernel.stage2_due(),
-                   shutil.which("nazoos-welcome") is not None)
+                   shutil.which("nazoos-welcome") is not None,
+                   nvidia.kms_missing(), proc.boot_time())
 
 
 def main():

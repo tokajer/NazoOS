@@ -28,6 +28,14 @@ precedence = "override"
 SPDX-FileCopyrightText = ["The Linux kernel and CachyOS contributors (see patch headers)", "2026 The NazoOS Contributors"]
 SPDX-License-Identifier = "GPL-2.0-only"
 
+# Link patches for openSUSE packages in home:Tokajer:nazoos:kernel: they
+# change openSUSE's spec/preamble, which carry the package's license
+[[annotations]]
+path = "kernel/obs-links/**/*.diff"
+precedence = "override"
+SPDX-FileCopyrightText = ["SUSE LLC and contributors", "2026 The NazoOS Contributors"]
+SPDX-License-Identifier = "GPL-2.0-only"
+
 # Legal notices (documentation, not code)
 [[annotations]]
 path = ["TRADEMARK.md", "DISCLAIMER.md",
