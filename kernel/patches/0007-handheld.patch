@@ -16437,35 +16437,59 @@ index 74d9865e08c2..55e47861b884 100644
 diff --git a/net/bluetooth/hci_sync.c b/net/bluetooth/hci_sync.c
 --- a/net/bluetooth/hci_sync.c
 +++ b/net/bluetooth/hci_sync.c
-@@ -3057,6 +3057,27 @@ static u8 hci_update_accept_list_sync(st
- 			continue;
+@@ -2974,6 +2974,51 @@ static u8 hci_update_accept_list_sync(st
  		}
- 
-+		/* During suspend, only wakeable devices can be in acceptlist */
-+		if (hdev->suspended) {
-+			struct hci_conn_params *conn_params;
-+			bool no_wake;
-+
-+			hci_dev_lock(hdev);
-+			conn_params = hci_conn_params_lookup(hdev,
-+							     &params[i].addr,
-+							     params[i].addr_type);
-+			no_wake = conn_params &&
-+				  !(conn_params->flags & HCI_CONN_FLAG_REMOTE_WAKEUP);
-+			hci_dev_unlock(hdev);
-+
-+			if (no_wake) {
-+				hci_le_del_accept_list_sync(hdev,
-+							    &params[i].addr,
-+							    params[i].addr_type);
-+				continue;
-+			}
-+		}
-+
- 		num_entries++;
  	}
  
-@@ -6725,7 +6746,7 @@ int hci_suspend_sync(struct hci_dev *hde
++	/* During suspend, only wakeable devices can be in acceptlist.
++	 * Collect the others under hdev->lock, then remove them from the
++	 * controller: the HCI commands must run without hdev->lock.
++	 */
++	if (hdev->suspended) {
++		struct hci_conn_params *conn_params;
++		struct conn_params *drop = NULL;
++		struct bdaddr_list *entry;
++		size_t ndrop = 0, j;
++		bool connected;
++
++		hci_dev_lock(hdev);
++		j = list_count_nodes(&hdev->le_accept_list);
++		if (j)
++			drop = kvcalloc(j, sizeof(*drop), GFP_KERNEL);
++		if (drop) {
++			list_for_each_entry(entry, &hdev->le_accept_list, list) {
++				rcu_read_lock();
++				connected = hci_conn_hash_lookup_le(hdev,
++								    &entry->bdaddr,
++								    entry->bdaddr_type);
++				rcu_read_unlock();
++				if (connected)
++					continue;
++
++				conn_params = hci_conn_params_lookup(hdev,
++								     &entry->bdaddr,
++								     entry->bdaddr_type);
++				if (!conn_params ||
++				    (conn_params->flags & HCI_CONN_FLAG_REMOTE_WAKEUP))
++					continue;
++
++				bacpy(&drop[ndrop].addr, &entry->bdaddr);
++				drop[ndrop].addr_type = entry->bdaddr_type;
++				ndrop++;
++			}
++		}
++		hci_dev_unlock(hdev);
++
++		for (j = 0; j < ndrop; j++)
++			hci_le_del_accept_list_sync(hdev, &drop[j].addr,
++						    drop[j].addr_type);
++		kvfree(drop);
++	}
++
+ 	/* Go through the current accept list programmed into the
+ 	 * controller one by one and check if that address is connected or is
+ 	 * still in the list of pending connections or list of devices to
+@@ -6621,7 +6666,7 @@ int hci_suspend_sync(struct hci_dev *hde
  
  	if (hci_conn_count(hdev)) {
  		/* Soft disconnect everything (power off) */

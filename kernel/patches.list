@@ -21,8 +21,9 @@
 0001-bore.patch                    local
 # BBRv3 TCP congestion control (branch 7.3/bbr3).
 # "local": the tcp_disconnect() hunk is anchored after
-# tp->rcv_collapse_credit (added by stable 7.3.7, "tcp: rate limit receive
-# queue collapsing"), the rest is unchanged. Upstream:
+# tp->syn_fastopen_child, context that 7.3.6 and 7.3.7 share (7.3.7 adds
+# tp->rcv_collapse_credit next to the original anchor), the rest is
+# unchanged. Upstream:
 # https://github.com/CachyOS/linux/commit/5b121d2f9e4f.patch
 0002-tcp-bbr3.patch                local
 0003-tcp-bbr3-name.patch           https://github.com/CachyOS/linux/commit/a52f724cc56d.patch
@@ -35,9 +36,10 @@
 # "local": the drivers/hid/Makefile zotac-zone-hid hunk is anchored after
 # amd-sfh-hid (CachyOS' tree has Apple spi-hid/dockchannel lines there that
 # SUSE's tree does not have). Refreshed for stable 7.3.6/7.3.7: dcn32
-# shaper hunk uses dpp (was dpp_base), the hci_sync.c wake-only accept
-# list check walks the private copy of the accept list and looks up the
-# conn params under hdev->lock, alc269.c hunks re-anchored, btusb hunk
+# shaper hunk uses dpp (was dpp_base); the hci_sync.c wake-only accept
+# list check is its own pass before the accept list loop (7.3.7 rewrote
+# that loop, so a hunk inside it fits only one stable version) and looks
+# up the conn params under hdev->lock; alc269.c hunks re-anchored; btusb hunk
 # moved to btusb_main.c (7.3.6 split the driver into several files). Upstream:
 # https://raw.githubusercontent.com/CachyOS/kernel-patches/master/7.3/misc/0001-handheld.patch
 0007-handheld.patch                local
