@@ -13,14 +13,25 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <param name="extract">dmemcg-booster.spec</param>
     <param name="extract">dmemcg-booster.changes</param>
   </service>
-  <!-- Upstream release tarball: downloaded from the Source0 URL of the spec -->
-  <service name="download_files"/>
-  <!-- A git tag can move: the tarball must match this checksum. On a
-       version update change Version in the spec and the checksum here -->
-  <service name="verify_file">
-    <param name="file">_service:download_files:dmemcg-booster-0.1.3.tar.gz</param>
-    <param name="verifier">sha256</param>
-    <param name="checksum">d8ecfabd87ad598843ce01d9f3d5e438dc9f2b67125d05013e6016d5944b9aed</param>
+  <!-- Upstream source by git clone: gitlab.steamos.cloud refuses archive
+       downloads (403 since 2026-12, download_files broke). revision is the
+       commit of tag 0.1.3: a commit hash cannot move, so it pins the
+       content like the old sha256 did. On a version update change Version
+       in the spec, revision and version here -->
+  <service name="obs_scm">
+    <param name="url">https://gitlab.steamos.cloud/holo/dmemcg-booster.git</param>
+    <param name="scm">git</param>
+    <param name="revision">4305d7438ca81a5854fc1f62ead89eedd9fc0f0f</param>
+    <param name="version">0.1.3</param>
+    <param name="filename">dmemcg-booster</param>
+  </service>
+  <!-- obscpio → dmemcg-booster-0.1.3.tar.gz (Source0) at build time -->
+  <service name="tar" mode="buildtime">
+    <param name="obsinfo">dmemcg-booster.obsinfo</param>
+  </service>
+  <service name="recompress" mode="buildtime">
+    <param name="file">dmemcg-booster-*.tar</param>
+    <param name="compression">gz</param>
   </service>
   <!-- Rust crates for the offline build (OBS has no network while building):
        vendor.tar.zst. update=false keeps the versions of Cargo.lock.

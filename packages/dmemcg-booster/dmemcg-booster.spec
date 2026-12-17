@@ -2,18 +2,18 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Upstream software, packaged for NazoOS because it is not in Tumbleweed
-# (ADR 0013, notes/vram.md in NazoOS-dev). Source0 is downloaded by the
-# OBS service download_files, vendor.tar.zst made by cargo_vendor.
-# On a version update: change Version and the src parameter in _service.
+# (ADR 0013, notes/vram.md in NazoOS-dev). Source0 is cloned by the
+# OBS service obs_scm (packed at build time), vendor.tar.zst made by cargo_vendor.
+# On a version update: change Version and revision, version and src in
+# _service.
 
 Name:           dmemcg-booster
 Version:        0.1.3
-# On a version update also change the sha256 in _service (verify_file)
 Release:        0
 Summary:        Keeps VRAM of the foreground game protected via the dmem cgroup
 License:        MIT
 URL:            https://gitlab.steamos.cloud/holo/dmemcg-booster
-Source0:        %{url}/-/archive/%{version}/%{name}-%{version}.tar.gz
+Source0:        %{name}-%{version}.tar.gz
 Source1:        vendor.tar.zst
 BuildRequires:  cargo-packaging
 BuildRequires:  zstd
