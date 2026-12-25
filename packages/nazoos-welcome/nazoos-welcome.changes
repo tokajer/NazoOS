@@ -1,4 +1,9 @@
 -------------------------------------------------------------------
+Mon Dec 21 13:32:07 UTC 2026 - github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
+
+- Packman repository signing key extended until 2027-03-31
+
+-------------------------------------------------------------------
 Tue Dec  8 12:00:00 UTC 2026 - tokajer <tokajer@tokajer.at>
 
 - Repair: findings "nvidiaVersion" (module and user space differ)
