@@ -16637,8 +16637,7 @@ diff --git a/sound/hda/codecs/realtek/alc269.c b/sound/hda/codecs/realtek/alc269
  	[ALC269_FIXUP_LIMIT_INT_MIC_BOOST_MUTE_LED] = {
  		.type = HDA_FIXUP_FUNC,
  		.v.func = alc269_fixup_limit_int_mic_boost,
-@@ -5890,6 +5938,14 @@ static const struct hda_fixup alc269_fix
- 			{ 0x1b, 0x90170152 } /* use as internal speaker (back) */
+@@ -5892,4 +5940,12 @@ static const struct hda_fixup alc269_fix
  		}
  	},
 +	[ALC269_FIXUP_DMI_MATCH] = {
@@ -16651,7 +16650,6 @@ diff --git a/sound/hda/codecs/realtek/alc269.c b/sound/hda/codecs/realtek/alc269
 +	},
  	[ALC299_FIXUP_PREDATOR_SPK] = {
  		.type = HDA_FIXUP_PINS,
- 		.v.pins = (const struct hda_pintbl[]) {
 @@ -8536,6 +8592,8 @@ static const struct hda_quirk alc269_fix
  		      ALC245_FIXUP_MINISFORUM_JACK_DETECT),
  	SND_PCI_QUIRK(0x1f4c, 0xe001, "Minisforum V3 (SE)",

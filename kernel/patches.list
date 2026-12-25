@@ -15,8 +15,12 @@
 # BORE scheduler (Burst-Oriented Response Enhancer) without the CachyOS
 # base patch. "local": kernel-patches/7.3 only has the bore-cachy variant;
 # its fair.c hunk that removes CachyOS' CONFIG_CACHY base_slice/
-# migration_cost blocks is rewritten to vanilla context, the rest is
-# unchanged. Upstream:
+# migration_cost blocks is rewritten to vanilla context. Stable 7.3.10
+# renamed requeue_delayed_entity() to requeue_delayed_task() and dropped its
+# second call: instead of adding a flags parameter to it, BORE's hunk passes
+# ENQUEUE_WAKEUP to place_entity() (its only caller passes NOCLOCK|DELAYED,
+# which place_entity() ignores), so the patch fits 7.3.9 and 7.3.10. The
+# rest is unchanged. Upstream:
 # https://raw.githubusercontent.com/CachyOS/kernel-patches/master/7.3/sched/0001-bore-cachy.patch
 0001-bore.patch                    local
 # BBRv3 TCP congestion control (branch 7.3/bbr3).
@@ -40,7 +44,9 @@
 # list check is its own pass before the accept list loop (7.3.7 rewrote
 # that loop, so a hunk inside it fits only one stable version) and looks
 # up the conn params under hdev->lock; alc269.c hunks re-anchored; btusb hunk
-# moved to btusb_main.c (7.3.6 split the driver into several files). Upstream:
+# moved to btusb_main.c (7.3.6 split the driver into several files);
+# alc269.c fixup-table hunk with 2 lines of context (7.3.10 added "{ }" to
+# the Predator subwoofer pin table above it). Upstream:
 # https://raw.githubusercontent.com/CachyOS/kernel-patches/master/7.3/misc/0001-handheld.patch
 0007-handheld.patch                local
 # tsc=directsync: CPUs without IA32_TSC_ADJUST (Steam Deck, Zen 2 APUs)
